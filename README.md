@@ -27,12 +27,9 @@ CLAUDE.md                   # Project knowledge base template
 ### 1. Copy to your project
 
 ```bash
-# Clone
-git clone https://github.com/YOUR_USERNAME/claude-code-starter-kit.git
-
-# Copy .claude/ directory and CLAUDE.md to your project
-cp -r claude-code-starter-kit/.claude /path/to/your/project/
-cp claude-code-starter-kit/CLAUDE.md /path/to/your/project/
+# Copy .claude/ directory and CLAUDE.md to your project root
+cp -r .claude /path/to/your/project/
+cp CLAUDE.md /path/to/your/project/
 ```
 
 ### 2. Customize

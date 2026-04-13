@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "FILE=$(echo \"$TOOL_INPUT\" | grep -oP '\"file_path\"\\s*:\\s*\"\\K[^\"]+' || true); case \"$FILE\" in *.env*|*.env.local|*/secrets.*|*credentials*) echo \"BLOCKED: $FILE -- protected file. Confirm with user first.\" >&2; exit 2;; esac"
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | grep -oP '\"file_path\"\\s*:\\s*\"\\K[^\"]+' || true); case \"$FILE\" in *.env*|*.env.local|*/secrets.*|*credentials*) echo \"BLOCKED: $FILE -- protected file. Confirm with user first.\" >&2; exit 2;; esac"
           }
         ]
       },
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo '.'); CMD=$(echo \"$TOOL_INPUT\" | grep -oP '\"command\"\\s*:\\s*\"\\K[^\"]+' || true); if echo \"$CMD\" | grep -qE 'git push'; then cd \"$ROOT\" && CHANGED=$(git diff --stat HEAD~1 --name-only 2>/dev/null | wc -l); if [ \"$CHANGED\" -gt 5 ]; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"REMINDER: $CHANGED files pushed. Check if CLAUDE.md needs updating.\\\"}}\"; fi; fi",
+            "command": "ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo '.'); CMD=$(echo \"$CLAUDE_TOOL_INPUT\" | grep -oP '\"command\"\\s*:\\s*\"\\K[^\"]+' || true); if echo \"$CMD\" | grep -qE 'git push'; then cd \"$ROOT\" && CHANGED=$(git diff --name-only HEAD~1 2>/dev/null | wc -l); if [ \"$CHANGED\" -gt 5 ]; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"REMINDER: $CHANGED files pushed. Check if CLAUDE.md needs updating.\\\"}}\"; fi; fi",
             "timeout": 5
           }
         ]
