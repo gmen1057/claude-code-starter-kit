@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# SessionStart hook: inject project context at every session start.
+#
+# WHY: Without this, each new Claude session starts from scratch and has to
+# re-discover project invariants by reading files. This hook front-loads
+# the most expensive rules — the ones where violation = incident/rollback.
+#
+# WHAT TO PUT HERE: Only the most critical rules — things that cost you
+# time, money, or data when violated. Keep it under 40 lines of context.
+# Everything else belongs in CLAUDE.md, rules/, or docs/.
+#
+# HOW TO CUSTOMIZE: Replace the placeholder content below with your
+# project's actual invariants. Delete sections that don't apply.
+
+set -euo pipefail
+
+# ──────────────────────────────────────────────────────────────────────
+# EDIT THIS SECTION: your project's critical context
+# ──────────────────────────────────────────────────────────────────────
+context='<IMPORTANT>
+You are working on [PROJECT NAME] — a production [BRIEF DESCRIPTION].
+[TECH STACK: e.g. FastAPI + Next.js + PostgreSQL / Django + React / etc.]
+
+BEFORE starting any non-trivial task: read CLAUDE.md for full context.
+
+MANDATORY RULES:
+
+Git workflow:
+- Create branch BEFORE first file change. Never commit to main/develop directly.
+- Deploy only from main. Feature branch → merge to main → deploy.
+
+Code:
+- [YOUR CRITICAL INVARIANT #1 — e.g. "All API endpoints must have response_model"]
+- [YOUR CRITICAL INVARIANT #2 — e.g. "HTTP requests only through lib/api-client"]
+- [YOUR CRITICAL INVARIANT #3 — e.g. "No static imports of platform-specific modules"]
+
+Verification before claiming "done":
+- For code changes: run build/typecheck command. No "should work" claims.
+- For deploys: health check must return 200.
+- See .claude/skills/verification-before-completion/SKILL.md
+
+Debugging:
+- Any bug → root cause first, then fix. 3+ failed attempts = stop, rethink.
+- See .claude/skills/systematic-debugging/SKILL.md
+
+Agents:
+- Independent subtasks → launch agents IN PARALLEL (single tool_use block).
+- Large file reads and codebase exploration → use Explore agent, not main context.
+</IMPORTANT>'
+
+# ──────────────────────────────────────────────────────────────────────
+# Output formatting (don't edit below unless you know what you're doing)
+# ──────────────────────────────────────────────────────────────────────
+escape_for_json() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    printf '%s' "$s"
+}
+
+context_escaped=$(escape_for_json "$context")
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$context_escaped"
